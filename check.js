@@ -113,7 +113,8 @@ const usd = (n) => `USD ${n.toLocaleString('es-AR')}`;
   const bajas = [];  // búsquedas que bajaron respecto del último precio avisado
   let errores = 0;
 
-  for (const b of busquedas) {
+  const fallidas = [];
+  async function procesar(b, esReintento) {
     const url = armarUrl(b);
     try {
       const precio = await leerPrecio(page, url);
@@ -129,12 +130,15 @@ const usd = (n) => `USD ${n.toLocaleString('es-AR')}`;
       }
       guardado[b.nombre].ultimo_visto = precio;
     } catch (e) {
-      errores++;
       console.error(`${b.nombre}: error`, e.message);
-      // Si fallan las 2 primeras, seguramente fallan todas: cortamos para no perder tiempo.
-      if (errores >= 2 && errores === busquedas.indexOf(b) + 1) break;
+      if (!esReintento) fallidas.push(b);
+      else errores++;
     }
   }
+
+  for (const b of busquedas) await procesar(b, false);
+  // La primera carga suele mostrar la pantalla de "un momento": reintentamos al final las que fallaron.
+  for (const b of fallidas) await procesar(b, true);
   await browser.close();
 
   try {
@@ -154,5 +158,5 @@ const usd = (n) => `USD ${n.toLocaleString('es-AR')}`;
   }
 
   fs.writeFileSync(ARCHIVO, JSON.stringify(guardado, null, 2) + '\n');
-  if (errores > 0 && Object.keys(guardado).length === 0) process.exit(1); // si fallaron todas, que GitHub avise por mail
+  if (errores === busquedas.length) process.exit(1); // si fallaron todas, que GitHub avise por mail
 })();
