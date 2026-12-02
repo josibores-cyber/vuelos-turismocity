@@ -1,1 +1,38 @@
-{}
+{
+  "12/1 al 1/2": {
+    "avisado": 2316,
+    "ultimo_visto": 2316
+  },
+  "7/1 al 27/1": {
+    "avisado": 2190,
+    "ultimo_visto": 2190
+  },
+  "6/1 al 26/1": {
+    "avisado": 1927,
+    "ultimo_visto": 1927
+  },
+  "14/1 al 2/2": {
+    "avisado": 2187,
+    "ultimo_visto": 2187
+  },
+  "14/1 al 1/2": {
+    "avisado": 2170,
+    "ultimo_visto": 2170
+  },
+  "20/1 al 7/2": {
+    "avisado": 2329,
+    "ultimo_visto": 2329
+  },
+  "19/1 al 5/2": {
+    "avisado": 2370,
+    "ultimo_visto": 2370
+  },
+  "17/1 al 4/2": {
+    "avisado": 2279,
+    "ultimo_visto": 2279
+  },
+  "14/1 al 3/2": {
+    "avisado": 2005,
+    "ultimo_visto": 2005
+  }
+}
