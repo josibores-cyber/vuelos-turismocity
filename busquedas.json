@@ -1,0 +1,83 @@
+[
+  {
+    "nombre": "14/1 al 3/2",
+    "origen": "BUE",
+    "destino": "FLN",
+    "ida": "14/01/2027",
+    "vuelta": "03/02/2027",
+    "adultos": 4,
+    "ninos": 2
+  },
+  {
+    "nombre": "12/1 al 1/2",
+    "origen": "BUE",
+    "destino": "FLN",
+    "ida": "12/01/2027",
+    "vuelta": "01/02/2027",
+    "adultos": 4,
+    "ninos": 2
+  },
+  {
+    "nombre": "7/1 al 27/1",
+    "origen": "BUE",
+    "destino": "FLN",
+    "ida": "07/01/2027",
+    "vuelta": "27/01/2027",
+    "adultos": 4,
+    "ninos": 2
+  },
+  {
+    "nombre": "6/1 al 26/1",
+    "origen": "BUE",
+    "destino": "FLN",
+    "ida": "06/01/2027",
+    "vuelta": "26/01/2027",
+    "adultos": 4,
+    "ninos": 2
+  },
+  {
+    "nombre": "14/1 al 2/2",
+    "origen": "BUE",
+    "destino": "FLN",
+    "ida": "14/01/2027",
+    "vuelta": "02/02/2027",
+    "adultos": 4,
+    "ninos": 2
+  },
+  {
+    "nombre": "14/1 al 1/2",
+    "origen": "BUE",
+    "destino": "FLN",
+    "ida": "14/01/2027",
+    "vuelta": "01/02/2027",
+    "adultos": 4,
+    "ninos": 2
+  },
+  {
+    "nombre": "20/1 al 7/2",
+    "origen": "BUE",
+    "destino": "FLN",
+    "ida": "20/01/2027",
+    "vuelta": "07/02/2027",
+    "adultos": 4,
+    "ninos": 2
+  },
+  {
+    "nombre": "19/1 al 5/2",
+    "origen": "BUE",
+    "destino": "FLN",
+    "ida": "19/01/2027",
+    "vuelta": "05/02/2027",
+    "adultos": 4,
+    "ninos": 2
+  },
+  {
+    "nombre": "17/1 al 4/2",
+    "origen": "BUE",
+    "destino": "FLN",
+    "ida": "17/01/2027",
+    "vuelta": "04/02/2027",
+    "adultos": 4,
+    "ninos": 2
+  }
+]
