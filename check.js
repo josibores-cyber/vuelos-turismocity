@@ -36,17 +36,18 @@ function armarUrl(b) {
   return url;
 }
 
-async function leerPrecio(browser, url) {
-  const page = await browser.newPage({
-    locale: 'es-AR',
-    userAgent:
-      'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36',
-  });
+async function leerPrecio(page, url) {
   try {
     await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 90000 });
-    await page.waitForFunction(() => /\d+ de \d+ resultados/.test(document.body.innerText), null, {
-      timeout: 120000,
-    });
+    await page.waitForFunction(
+      () => /\d+ de \d+ resultados|Just a moment|Verify you are human|Verificación de seguridad/.test(document.body.innerText),
+      null,
+      { timeout: 120000 }
+    );
+    const t0 = await page.evaluate(() => document.body.innerText);
+    if (/Just a moment|Verify you are human|Verificación de seguridad/.test(t0)) {
+      throw new Error('Turismo City mostró la verificación anti-bots');
+    }
     // Los resultados llegan de a poco: esperamos a que el total deje de cambiar.
     let anterior = '';
     for (let i = 0; i < 12; i++) {
@@ -75,8 +76,6 @@ async function leerPrecio(browser, url) {
       await page.screenshot({ path: `debug/error-${Date.now()}.png` });
     } catch {}
     throw e;
-  } finally {
-    await page.close();
   }
 }
 
@@ -101,7 +100,15 @@ async function notificar(titulo, texto, links, prioridad) {
 const usd = (n) => `USD ${n.toLocaleString('es-AR')}`;
 
 (async () => {
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ headless: true, channel: 'chromium' });
+  const contexto = await browser.newContext({
+    locale: 'es-AR',
+    timezoneId: 'America/Argentina/Buenos_Aires',
+    viewport: { width: 1366, height: 900 },
+    userAgent:
+      'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+  });
+  const page = await contexto.newPage();
   const nuevas = []; // búsquedas que se revisan por primera vez
   const bajas = [];  // búsquedas que bajaron respecto del último precio avisado
   let errores = 0;
@@ -109,7 +116,7 @@ const usd = (n) => `USD ${n.toLocaleString('es-AR')}`;
   for (const b of busquedas) {
     const url = armarUrl(b);
     try {
-      const precio = await leerPrecio(browser, url);
+      const precio = await leerPrecio(page, url);
       const avisado = guardado[b.nombre]?.avisado ?? null;
       console.log(`${b.nombre}: ${usd(precio)} (último avisado: ${avisado ? usd(avisado) : '—'})`);
 
