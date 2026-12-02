@@ -140,12 +140,12 @@ const usd = (n) => `USD ${n.toLocaleString('es-AR')}`;
   try {
     if (bajas.length) {
       bajas.sort((a, b) => a.precio - b.precio);
-      await notificar('✈️ ¡Bajó el vuelo!', bajas.map((x) => x.texto).join('\n'), bajas, 'high');
+      await notificar('✈️ ¡Bajó el vuelo!', bajas.map((x) => x.texto).join('\n'), bajas, 4);
     }
     if (nuevas.length) {
       // Ordenadas de la más barata a la más cara; los botones son de las 3 más baratas.
       nuevas.sort((a, b) => a.precio - b.precio);
-      await notificar('✈️ Vigilando vuelos (precio total, 6 pasajeros)', nuevas.map((x) => x.texto).join('\n'), nuevas, 'default');
+      await notificar('✈️ Vigilando vuelos (precio total, 6 pasajeros)', nuevas.map((x) => x.texto).join('\n'), nuevas, 3);
     }
   } catch (e) {
     // Si no se pudo avisar, no guardamos: así lo vuelve a intentar en la próxima vuelta.
