@@ -66,6 +66,15 @@ async function leerPrecio(browser, url) {
     });
     if (!precios.length) throw new Error('No encontré precios en la página');
     return Math.min(...precios);
+  } catch (e) {
+    // Diagnóstico: qué se ve en la página cuando falla
+    try {
+      console.error('  título:', await page.title());
+      console.error('  texto:', (await page.evaluate(() => document.body.innerText)).slice(0, 400).replace(/\s+/g, ' '));
+      fs.mkdirSync('debug', { recursive: true });
+      await page.screenshot({ path: `debug/error-${Date.now()}.png` });
+    } catch {}
+    throw e;
   } finally {
     await page.close();
   }
@@ -115,6 +124,8 @@ const usd = (n) => `USD ${n.toLocaleString('es-AR')}`;
     } catch (e) {
       errores++;
       console.error(`${b.nombre}: error`, e.message);
+      // Si fallan las 2 primeras, seguramente fallan todas: cortamos para no perder tiempo.
+      if (errores >= 2 && errores === busquedas.indexOf(b) + 1) break;
     }
   }
   await browser.close();
@@ -136,5 +147,5 @@ const usd = (n) => `USD ${n.toLocaleString('es-AR')}`;
   }
 
   fs.writeFileSync(ARCHIVO, JSON.stringify(guardado, null, 2) + '\n');
-  if (errores === busquedas.length) process.exit(1); // si fallaron todas, que GitHub avise por mail
+  if (errores > 0 && Object.keys(guardado).length === 0) process.exit(1); // si fallaron todas, que GitHub avise por mail
 })();
