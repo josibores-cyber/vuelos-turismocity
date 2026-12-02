@@ -1,0 +1,39 @@
+name: Precio vuelos Turismo City
+
+on:
+  schedule:
+    - cron: '7,37 * * * *'   # cada media hora
+  workflow_dispatch:          # botón "Run workflow" para probar a mano
+
+permissions:
+  contents: write
+
+jobs:
+  revisar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Instalar Playwright
+        run: |
+          npm install playwright@1
+          npx playwright install --with-deps chromium
+
+      - name: Revisar precios
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: node check.js
+
+      - name: Guardar últimos precios
+        if: always()
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add precio.json || exit 0
+          git diff --cached --quiet || git commit -m "precios $(date -u +%F' '%H:%M)"
+          git push
