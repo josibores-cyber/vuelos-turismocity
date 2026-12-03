@@ -99,16 +99,7 @@ async function notificar(titulo, texto, links, prioridad) {
 
 const usd = (n) => `USD ${n.toLocaleString('es-AR')}`;
 
-(async () => {
-  const browser = await chromium.launch({ headless: true, channel: 'chromium' });
-  const contexto = await browser.newContext({
-    locale: 'es-AR',
-    timezoneId: 'America/Argentina/Buenos_Aires',
-    viewport: { width: 1366, height: 900 },
-    userAgent:
-      'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
-  });
-  const page = await contexto.newPage();
+async function revisarTodo(page) {
   const nuevas = []; // búsquedas que se revisan por primera vez
   const bajas = [];  // búsquedas que bajaron respecto del último precio avisado
   let errores = 0;
@@ -139,7 +130,6 @@ const usd = (n) => `USD ${n.toLocaleString('es-AR')}`;
   for (const b of busquedas) await procesar(b, false);
   // La primera carga suele mostrar la pantalla de "un momento": reintentamos al final las que fallaron.
   for (const b of fallidas) await procesar(b, true);
-  await browser.close();
 
   try {
     if (bajas.length) {
@@ -154,9 +144,38 @@ const usd = (n) => `USD ${n.toLocaleString('es-AR')}`;
   } catch (e) {
     // Si no se pudo avisar, no guardamos: así lo vuelve a intentar en la próxima vuelta.
     console.error(e.message);
-    process.exit(1);
+    return busquedas.length;
   }
 
   fs.writeFileSync(ARCHIVO, JSON.stringify(guardado, null, 2) + '\n');
-  if (errores === busquedas.length) process.exit(1); // si fallaron todas, que GitHub avise por mail
+  return errores;
+}
+
+(async () => {
+  const browser = await chromium.launch({ headless: true, channel: 'chromium' });
+  const contexto = await browser.newContext({
+    locale: 'es-AR',
+    timezoneId: 'America/Argentina/Buenos_Aires',
+    viewport: { width: 1366, height: 900 },
+    userAgent:
+      'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+  });
+  const page = await contexto.newPage();
+  // Cada ejecución sigue revisando durante DURACION_MINUTOS, cada INTERVALO_MINUTOS.
+  const fin = Date.now() + Number(process.env.DURACION_MINUTOS || 0) * 60000;
+  const intervalo = Number(process.env.INTERVALO_MINUTOS || 30) * 60000;
+  let fallasSeguidas = 0;
+  while (true) {
+    console.log(`--- Revisión ${new Date().toLocaleString('es-AR', { timeZone: 'America/Argentina/Buenos_Aires' })}`);
+    const errores = await revisarTodo(page);
+    fallasSeguidas = errores === busquedas.length ? fallasSeguidas + 1 : 0;
+    if (fallasSeguidas >= 3) {
+      await notificar('⚠️ Monitor de vuelos con problemas', 'No pude leer ningún precio 3 veces seguidas. Puede que Turismo City lo esté bloqueando.', [], 4).catch(() => {});
+      fallasSeguidas = 0;
+    }
+    if (Date.now() + intervalo > fin) break;
+    console.log(`Próxima revisión en ${intervalo / 60000} min`);
+    await new Promise((r) => setTimeout(r, intervalo));
+  }
+  await browser.close();
 })();
