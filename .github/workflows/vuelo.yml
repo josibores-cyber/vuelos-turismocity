@@ -1,9 +1,16 @@
 name: Precio vuelos Turismo City
 
+# Cada ejecución revisa cada 30 minutos durante ~5h40m.
+# El cron de cada hora deja siempre una ejecución en espera: cuando termina una,
+# arranca la siguiente sin huecos ("concurrency" evita que se pisen).
 on:
   schedule:
-    - cron: '7,37 * * * *'   # cada media hora
-  workflow_dispatch:          # botón "Run workflow" para probar a mano
+    - cron: '23 * * * *'
+  workflow_dispatch:          # botón "Run workflow" para arrancarlo a mano
+
+concurrency:
+  group: vuelos-turismocity
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -11,7 +18,7 @@ permissions:
 jobs:
   revisar:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 355
     steps:
       - uses: actions/checkout@v4
 
@@ -27,6 +34,8 @@ jobs:
       - name: Revisar precios
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          DURACION_MINUTOS: '335'
+          INTERVALO_MINUTOS: '30'
         run: node check.js
 
       - name: Guardar últimos precios
@@ -35,5 +44,7 @@ jobs:
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
           git add precio.json || exit 0
-          git diff --cached --quiet || git commit -m "precios $(date -u +%F' '%H:%M)"
+          git diff --cached --quiet && exit 0
+          git commit -m "precios $(date -u +%F' '%H:%M)"
+          git pull --rebase -X ours -q || true
           git push
