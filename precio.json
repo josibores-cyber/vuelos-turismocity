@@ -1,7 +1,7 @@
 {
   "12/1 al 1/2": {
     "avisado": 2246,
-    "ultimo_visto": 2246
+    "ultimo_visto": 2252
   },
   "7/1 al 27/1": {
     "avisado": 2123,
@@ -13,7 +13,7 @@
   },
   "14/1 al 2/2": {
     "avisado": 2115,
-    "ultimo_visto": 2237
+    "ultimo_visto": 2244
   },
   "14/1 al 1/2": {
     "avisado": 2115,
@@ -33,6 +33,6 @@
   },
   "14/1 al 3/2": {
     "avisado": 2005,
-    "ultimo_visto": 2121
+    "ultimo_visto": 2115
   }
 }
