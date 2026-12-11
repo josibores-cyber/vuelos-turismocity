@@ -107,16 +107,17 @@ async function revisarTodo(page) {
   const fallidas = [];
   async function procesar(b, esReintento) {
     const url = armarUrl(b);
+    const nom = b.etiqueta || b.nombre; // nombre que se muestra en el aviso
     try {
       const precio = await leerPrecio(page, url);
       const avisado = guardado[b.nombre]?.avisado ?? null;
       console.log(`${b.nombre}: ${usd(precio)} (último avisado: ${avisado ? usd(avisado) : '—'})`);
 
       if (avisado === null) {
-        nuevas.push({ texto: `• ${b.nombre}: ${usd(precio)}`, label: b.nombre, url, precio });
+        nuevas.push({ texto: `• ${nom}: ${usd(precio)}`, label: nom, url, precio });
         guardado[b.nombre] = { avisado: precio };
       } else if (precio < avisado) {
-        bajas.push({ texto: `• ${b.nombre}: ${usd(avisado)} → ${usd(precio)} (−${usd(avisado - precio)})`, label: b.nombre, url, precio });
+        bajas.push({ texto: `• ${nom}: ${usd(avisado)} → ${usd(precio)} (−${usd(avisado - precio)})`, label: nom, url, precio });
         guardado[b.nombre].avisado = precio;
       }
       guardado[b.nombre].ultimo_visto = precio;
