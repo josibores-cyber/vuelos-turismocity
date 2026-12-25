@@ -1,23 +1,23 @@
 {
   "12/1 al 1/2": {
     "avisado": 1822,
-    "ultimo_visto": 2262
+    "ultimo_visto": 2147
   },
   "7/1 al 27/1": {
     "avisado": 2123,
-    "ultimo_visto": 2262
+    "ultimo_visto": 2684
   },
   "6/1 al 26/1": {
     "avisado": 1927,
-    "ultimo_visto": 2616
+    "ultimo_visto": 2795
   },
   "14/1 al 2/2": {
     "avisado": 1898,
-    "ultimo_visto": 2262
+    "ultimo_visto": 1910
   },
   "14/1 al 1/2": {
     "avisado": 1898,
-    "ultimo_visto": 2262
+    "ultimo_visto": 1910
   },
   "20/1 al 7/2": {
     "avisado": 1816,
@@ -32,8 +32,8 @@
     "ultimo_visto": 2209
   },
   "14/1 al 3/2": {
-    "avisado": 1847,
-    "ultimo_visto": 2208
+    "avisado": 1844,
+    "ultimo_visto": 1856
   },
   "Río 14/1 al 3/2": {
     "avisado": 2970,
@@ -45,15 +45,15 @@
   },
   "Río 7/1 al 27/1": {
     "avisado": 2882,
-    "ultimo_visto": 2964
+    "ultimo_visto": 3064
   },
   "Río 6/1 al 26/1": {
     "avisado": 2763,
-    "ultimo_visto": 3917
+    "ultimo_visto": 3896
   },
   "Río 14/1 al 2/2": {
     "avisado": 2888,
-    "ultimo_visto": 3548
+    "ultimo_visto": 3554
   },
   "Río 14/1 al 1/2": {
     "avisado": 3003,
@@ -69,6 +69,6 @@
   },
   "Río 17/1 al 4/2": {
     "avisado": 2902,
-    "ultimo_visto": 3372
+    "ultimo_visto": 3308
   }
 }
